@@ -11,16 +11,26 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 const { Pool } = pg;
 
 const rawConnectionString = process.env.DATABASE_URL || '';
-// Hapus parameter ?sslmode=... dari URL agar tidak menimpa ssl: { rejectUnauthorized: false }
-const connectionString = rawConnectionString.replace(/[?&]sslmode=[^&]+/g, '');
+// Hapus parameter sslmode & channel_binding agar tidak bentrok dengan ssl: { rejectUnauthorized: false }
+let connectionString = rawConnectionString;
+if (rawConnectionString) {
+  try {
+    const parsedUrl = new URL(rawConnectionString);
+    parsedUrl.searchParams.delete('sslmode');
+    parsedUrl.searchParams.delete('channel_binding');
+    connectionString = parsedUrl.toString();
+  } catch {
+    connectionString = rawConnectionString.replace(/[?&](sslmode|channel_binding)=[^&]+/g, '');
+  }
+}
 
-// Konfigurasi Pool PostgreSQL khusus Supabase Transaction Pooler (Port 6543)
+// Konfigurasi Pool PostgreSQL (Neon / Supabase Pooler)
 const originalPool = new Pool({
   connectionString,
   ssl: { rejectUnauthorized: false },
   max: 5,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
 });
 
 originalPool.on('error', (err) => {
