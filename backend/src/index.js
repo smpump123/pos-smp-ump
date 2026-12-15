@@ -13,15 +13,26 @@ import reportRoutes from './routes/reports.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-// Konfigurasi Middleware
+// Konfigurasi CORS agar mengizinkan akses dari frontend Vercel & lokal
 app.use(cors({
-  origin: '*', // Mendukung koneksi dari frontend Next.js
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
+app.options('*', cors()); // Menangani preflight request OPTIONS browser
 app.use(express.json());
+
+// Pastikan database/in-memory store sudah siap sebelum memproses API
+let isDbInitialized = false;
+app.use(async (req, res, next) => {
+  if (!isDbInitialized) {
+    console.log('--- KANTIN SMP UMP BACKEND STARTING ---');
+    await initDb();
+    isDbInitialized = true;
+  }
+  next();
+});
 
 // Endpoint Publik: Health Check
 app.get('/api/health', (req, res) => {
@@ -48,14 +59,13 @@ app.use((req, res) => {
   });
 });
 
-// Inisialisasi Database dan Jalankan Server
-async function startServer() {
-  console.log('--- KANTIN SMP UMP BACKEND STARTING ---');
-  await initDb();
+// Jalankan port listener HANYA saat dijalankan di laptop (bukan di Vercel)
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
     console.log(`✓ Server Backend Kantin SMP UMP aktif di port ${PORT}`);
     console.log(`✓ Health check: http://localhost:${PORT}/api/health`);
   });
 }
 
-startServer();
+export default app;
