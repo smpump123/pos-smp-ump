@@ -46,12 +46,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillCredentials = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setErrorMessage('');
-  };
-
   return (
     <div className="login-wrapper">
       <div className="login-card">
@@ -108,32 +102,6 @@ export default function LoginPage() {
             {isLoading ? 'Memverifikasi...' : 'Masuk ke Sistem'}
           </button>
         </form>
-
-        {/* AKUN DEMO RESMI UNTUK PENGUJIAN */}
-        <div className="demo-accounts-box">
-          <p className="demo-box-title">PILIH AKUN LOGIN PENGUJIAN:</p>
-          <div className="demo-buttons-grid">
-            <button
-              type="button"
-              className="btn btn-outline-admin"
-              onClick={() => fillCredentials('admin@kantin.ump', 'admin123')}
-            >
-              <div className="demo-btn-role">⭐ Administrator</div>
-              <div className="demo-btn-email">admin@kantin.ump</div>
-              <div className="demo-btn-pass">Password: admin123</div>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-outline-kasir"
-              onClick={() => fillCredentials('kasir@kantin.ump', 'kasir123')}
-            >
-              <div className="demo-btn-role">👤 Petugas Kasir</div>
-              <div className="demo-btn-email">kasir@kantin.ump</div>
-              <div className="demo-btn-pass">Password: kasir123</div>
-            </button>
-          </div>
-        </div>
 
         <div className="login-footer-info">
           &copy; 2026 Kantin SMP Muhammadiyah Purwokerto. Hak Cipta Dilindungi.
