@@ -13,7 +13,7 @@ export default function KasirPOSPage() {
   // State Keranjang Belanja
   const [cart, setCart] = useState([]);
   const [diskon, setDiskon] = useState(0);
-  const [metodeBayar, setMetodeBayar] = useState('Tunai');
+  const metodeBayar = 'Tunai';
   const [uangDibayar, setUangDibayar] = useState('');
   
   // State Transaksi & Struk
@@ -137,7 +137,7 @@ export default function KasirPOSPage() {
   const subtotalCart = cart.reduce((sum, it) => sum + it.subtotal, 0);
   const totalBill = Math.max(0, subtotalCart - (Number(diskon) || 0));
   const numericPaid = Number(uangDibayar) || 0;
-  const kembalian = metodeBayar === 'Tunai' ? Math.max(0, numericPaid - totalBill) : 0;
+  const kembalian = Math.max(0, numericPaid - totalBill);
 
   // Tombol Cepat Nominal Uang Pas / Pecahan
   const setQuickCash = (amount) => {
@@ -152,7 +152,7 @@ export default function KasirPOSPage() {
       return;
     }
 
-    if (metodeBayar === 'Tunai' && numericPaid < totalBill) {
+    if (numericPaid < totalBill) {
       setErrorMessage(`Uang yang dibayar (${formatRupiah(numericPaid)}) kurang dari total tagihan (${formatRupiah(totalBill)})!`);
       return;
     }
@@ -169,8 +169,8 @@ export default function KasirPOSPage() {
           subtotal: it.subtotal
         })),
         diskon: Number(diskon) || 0,
-        metode_bayar: metodeBayar,
-        uang_dibayar: metodeBayar === 'Tunai' ? numericPaid : totalBill
+        metode_bayar: 'Tunai',
+        uang_dibayar: numericPaid
       };
 
       const result = await apiFetch('/transactions', {
@@ -417,85 +417,71 @@ export default function KasirPOSPage() {
             </div>
           </div>
 
-          {/* PILIHAN METODE BAYAR */}
+          {/* METODE BAYAR: TUNAI SAJA */}
           <div className="payment-method-section">
             <label className="section-label">Metode Pembayaran:</label>
-            <div className="payment-method-tabs">
-              {['Tunai', 'QRIS', 'Transfer'].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`payment-tab ${metodeBayar === m ? 'active' : ''}`}
-                  onClick={() => {
-                    setMetodeBayar(m);
-                    if (m !== 'Tunai') setUangDibayar(totalBill);
-                  }}
-                >
-                  {m === 'Tunai' ? '💵 Tunai' : m === 'QRIS' ? '📱 QRIS' : '🏦 Transfer'}
-                </button>
-              ))}
+            <div className="payment-method-single">
+              💵 Tunai (Cash)
             </div>
           </div>
 
-          {/* KHUSUS METODE TUNAI: INPUT UANG & KEMBALIAN */}
-          {metodeBayar === 'Tunai' && (
-            <div className="cash-payment-section">
-              <div className="form-group">
-                <label className="section-label" htmlFor="uang-dibayar">Uang Diterima:</label>
-                <div className="cash-input-wrapper">
-                  <span className="currency-prefix">Rp</span>
-                  <input
-                    id="uang-dibayar"
-                    type="number"
-                    min="0"
-                    step="1000"
-                    className="form-control cash-input"
-                    placeholder="0"
-                    value={uangDibayar}
-                    onChange={(e) => setUangDibayar(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* TOMBOL CEPAT UANG PAS & PECAHAN */}
-              <div className="quick-cash-buttons">
-                <button
-                  type="button"
-                  className="btn-quick-cash"
-                  onClick={() => setQuickCash(totalBill)}
-                >
-                  Uang Pas
-                </button>
-                {[10000, 20000, 50000, 100000].map((nominal) => (
-                  <button
-                    key={nominal}
-                    type="button"
-                    className="btn-quick-cash"
-                    onClick={() => setQuickCash(nominal)}
-                  >
-                    {nominal / 1000}k
-                  </button>
-                ))}
-              </div>
-
-              {/* DISPLAY KEMBALIAN */}
-              <div className="change-display-box">
-                <span className="change-label">Kembalian:</span>
-                <span className={`change-amount ${numericPaid >= totalBill ? 'text-success' : 'text-danger'}`}>
-                  {formatRupiah(kembalian)}
-                </span>
+          {/* INPUT UANG DITERIMA & KEMBALIAN */}
+          <div className="cash-payment-section">
+            <div className="form-group">
+              <label className="section-label" htmlFor="uang-dibayar">Uang Diterima:</label>
+              <div className="cash-input-wrapper">
+                <span className="currency-prefix">Rp</span>
+                <input
+                  id="uang-dibayar"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  className="form-control cash-input"
+                  placeholder="0"
+                  value={uangDibayar}
+                  onChange={(e) => setUangDibayar(e.target.value)}
+                />
               </div>
             </div>
-          )}
+
+            {/* TOMBOL CEPAT UANG PAS & PECAHAN */}
+            <div className="quick-cash-buttons">
+              <button
+                type="button"
+                className="btn-quick-cash"
+                onClick={() => setQuickCash(totalBill)}
+              >
+                Uang Pas
+              </button>
+              {[10000, 20000, 50000, 100000].map((nominal) => (
+                <button
+                  key={nominal}
+                  type="button"
+                  className="btn-quick-cash"
+                  onClick={() => setQuickCash(nominal)}
+                >
+                  {nominal / 1000}k
+                </button>
+              ))}
+            </div>
+
+            {/* DISPLAY KEMBALIAN */}
+            <div className="change-display-box">
+              <span className="change-label">Kembalian:</span>
+              <span className={`change-amount ${numericPaid >= totalBill ? 'text-success' : 'text-danger'}`}>
+                {formatRupiah(kembalian)}
+              </span>
+            </div>
+          </div>
 
           {/* TOMBOL BAYAR & CETAK STRUK */}
           <button
             type="button"
-            disabled={isSubmitting || cart.length === 0 || (metodeBayar === 'Tunai' && numericPaid < totalBill)}
+            disabled={isSubmitting || cart.length === 0 || numericPaid < totalBill}
             onClick={handleCheckout}
             className="btn btn-success btn-block btn-lg btn-checkout"
           >
-            {isSubmitting ? 'Memproses Transaksi...' : '💳 BAYAR & CETAK STRUK'}
+            {isSubmitting ? 'Memproses Transaksi...' : '💵 BAYAR TUNAI & CETAK STRUK'}
           </button>
         </div>
       </div>

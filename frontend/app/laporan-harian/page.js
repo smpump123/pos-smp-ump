@@ -47,18 +47,14 @@ export default function LaporanHarianKasirPage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const todayTransactions = transactions.filter((tx) => tx.created_at && tx.created_at.startsWith(todayStr));
 
-  // Perhitungan otomatis omzet & metode bayar hari ini
+  // Perhitungan otomatis omzet tunai hari ini
   let totalOmzetHariIni = 0;
   let totalTunaiHariIni = 0;
-  let totalQRISHariIni = 0;
-  let totalTransferHariIni = 0;
 
   todayTransactions.forEach((tx) => {
     const amount = Number(tx.total) || 0;
     totalOmzetHariIni += amount;
-    if (tx.metode_bayar === 'Tunai') totalTunaiHariIni += amount;
-    else if (tx.metode_bayar === 'QRIS') totalQRISHariIni += amount;
-    else if (tx.metode_bayar === 'Transfer') totalTransferHariIni += amount;
+    totalTunaiHariIni += amount;
   });
 
   const targetKasTunai = Number(modalAwal) + totalTunaiHariIni;
@@ -78,7 +74,7 @@ export default function LaporanHarianKasirPage() {
         body: JSON.stringify({
           jenis: 'IN',
           kategori: 'Setoran Penjualan Kasir Harian',
-          keterangan: `Laporan Kasir: ${currentUser?.nama || 'Kasir'}. Total Omzet: ${formatRupiah(totalOmzetHariIni)} (Tunai: ${formatRupiah(totalTunaiHariIni)}, Non-Tunai: ${formatRupiah(totalQRISHariIni + totalTransferHariIni)}). Fisik Kas: ${formatRupiah(numKasFisik)}. Selisih: ${formatRupiah(selisihKas)}. Catatan: ${catatanKasir || 'Tidak ada'}`,
+          keterangan: `Laporan Kasir: ${currentUser?.nama || 'Kasir'}. Total Omzet Tunai: ${formatRupiah(totalOmzetHariIni)}. Fisik Kas: ${formatRupiah(numKasFisik)}. Selisih: ${formatRupiah(selisihKas)}. Catatan: ${catatanKasir || 'Tidak ada'}`,
           jumlah: totalTunaiHariIni,
           tanggal_entry: todayStr
         })
@@ -138,17 +134,6 @@ export default function LaporanHarianKasirPage() {
           </div>
           <div className="stat-card-value">{formatRupiah(totalTunaiHariIni)}</div>
           <div className="stat-card-meta"><span>Wajib ada di laci kasir</span></div>
-        </div>
-
-        <div className="stat-card stat-warning">
-          <div className="stat-card-header">
-            <span className="stat-card-title">Penerimaan Non-Tunai</span>
-            <span className="stat-card-icon">📱</span>
-          </div>
-          <div className="stat-card-value">{formatRupiah(totalQRISHariIni + totalTransferHariIni)}</div>
-          <div className="stat-card-meta">
-            <span>QRIS: {formatRupiah(totalQRISHariIni)} | Transfer: {formatRupiah(totalTransferHariIni)}</span>
-          </div>
         </div>
       </div>
 

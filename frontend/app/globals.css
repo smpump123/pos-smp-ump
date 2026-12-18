@@ -1173,6 +1173,16 @@ input, select, textarea {
   margin-bottom: 6px;
 }
 
+.payment-method-single {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .payment-method-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;

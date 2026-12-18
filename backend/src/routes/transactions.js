@@ -114,6 +114,13 @@ router.post('/', requireAuth, async (req, res) => {
   try {
     const { items, diskon = 0, metode_bayar = 'Tunai', uang_dibayar = 0 } = req.body;
 
+    if (metode_bayar && metode_bayar !== 'Tunai') {
+      return res.status(400).json({
+        success: false,
+        message: 'Pembayaran saat ini hanya mendukung metode Tunai.'
+      });
+    }
+
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,
@@ -187,21 +194,14 @@ router.post('/', requireAuth, async (req, res) => {
     }
 
     const finalTotal = Math.max(0, subtotalCalculated - discountAmount);
-    let changeAmount = 0;
-
-    if (metode_bayar === 'Tunai') {
-      if (paidAmount < finalTotal) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({
-          success: false,
-          message: `Uang yang dibayarkan (Rp ${paidAmount.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${finalTotal.toLocaleString('id-ID')}).`
-        });
-      }
-      changeAmount = paidAmount - finalTotal;
-    } else {
-      // Untuk QRIS dan Transfer dianggap uang pas
-      changeAmount = 0;
+    if (paidAmount < finalTotal) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        success: false,
+        message: `Uang yang dibayarkan (Rp ${paidAmount.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${finalTotal.toLocaleString('id-ID')}).`
+      });
     }
+    const changeAmount = paidAmount - finalTotal;
 
     const cashierName = req.user.nama || 'Kasir SMP UMP';
     const cashierId = req.user.id || null;
@@ -214,8 +214,8 @@ router.post('/', requireAuth, async (req, res) => {
     `, [
       finalTotal,
       discountAmount,
-      metode_bayar,
-      metode_bayar === 'Tunai' ? paidAmount : finalTotal,
+      'Tunai',
+      paidAmount,
       changeAmount,
       cashierName,
       cashierId
